@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수식 스니펫 연습장</title>
+<meta name="description" content="Obsidian Latex Suite 스니펫으로 수식 입력을 연습하고 고교 공식을 외우는 연습장">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#F2F5F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F151A" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: one screen, no page scroll on a laptop. Problem across the top, input | result below,
+     a narrow rail (explanation, stats) on the right. Engineering-grid paper background. */
+  :root {
+    --paper: #F2F5F4;
+    --grid: rgba(20, 70, 95, 0.06);
+    --surface: #FFFFFF;
+    --sunk: #F6F8F8;
+    --ink: #15212B;
+    --muted: #586571;
+    --line: #D6DEE2;
+    --line-strong: #B4C1C8;
+    --accent: #0D6787;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #DFEEF3;
+    --good: #1C774A;
+    --good-soft: #E0F1E7;
+    --bad: #B0412D;
+    --bad-soft: #F8E5DF;
+    --ph: rgba(135, 206, 250, 0.32);
+    --ph-line: rgba(40, 130, 185, 0.65);
+    --sans: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", "Cascadia Code", Consolas, "D2Coding", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0F151A; --grid: rgba(140, 200, 225, 0.05); --surface: #161F27; --sunk: #121A21;
+      --ink: #E1E8ED; --muted: #93A0AC; --line: #26323C; --line-strong: #3A4955;
+      --accent: #5BB5D4; --accent-ink: #08161C; --accent-soft: #14303B;
+      --good: #5CC48C; --good-soft: #132E21; --bad: #EF876F; --bad-soft: #391E18;
+      --ph: rgba(135, 206, 250, 0.20); --ph-line: rgba(135, 206, 250, 0.60);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0F151A; --grid: rgba(140, 200, 225, 0.05); --surface: #161F27; --sunk: #121A21;
+    --ink: #E1E8ED; --muted: #93A0AC; --line: #26323C; --line-strong: #3A4955;
+    --accent: #5BB5D4; --accent-ink: #08161C; --accent-soft: #14303B;
+    --good: #5CC48C; --good-soft: #132E21; --bad: #EF876F; --bad-soft: #391E18;
+    --ph: rgba(135, 206, 250, 0.20); --ph-line: rgba(135, 206, 250, 0.60);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font: 14.5px/1.55 var(--sans);
+  }
+  .page {
+    max-width: 1880px;
+    margin: 0 auto;
+    padding-block: 12px 14px;
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 10px;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code, kbd { font-family: var(--mono); }
+  code { font-size: .92em; background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  kbd {
+    display: inline-block; min-width: 1.6em; padding: 0 5px; text-align: center;
+    font-size: 11px; font-weight: 600; line-height: 1.65;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px;
+  }
+
+  /* header: title, practice type, input method on one line */
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; margin-right: auto; }
+  h1 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .seg button { border: 0; background: transparent; padding: 5px 13px; border-radius: 7px; font-size: 13.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+  .seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
+  .books button { font-weight: 600; padding: 6px 16px; font-size: 14px; }
+
+  .cats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 3px 11px; border-radius: 999px; font-size: 13.5px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--muted);
+  }
+  .cat .n { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .cat[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+  .cat[aria-pressed="true"] .n { color: var(--accent); }
+
+  /* main grid */
+  .layout {
+    display: grid; gap: 12px; align-items: start;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) 270px;
+    grid-template-areas: "prob prob side" "input result side";
+  }
+  .prob { grid-area: prob; }
+  .inp { grid-area: input; }
+  .res-col { grid-area: result; min-width: 0; display: grid; }
+  .side { grid-area: side; display: grid; gap: 10px; align-content: start; min-width: 0; }
+  @media (max-width: 1280px) { .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 236px; } }
+  @media (max-width: 1020px) {
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "prob prob" "input result" "side side"; }
+    .side { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "prob" "input" "result" "side"; }
+  }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+
+  /* problem */
+  .p-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .eyebrow { font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+  .lvl { font-size: 11px; letter-spacing: 2px; color: var(--muted); }
+  .p-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ghost { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 3px 11px; font-size: 13px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  .ghost:hover:not(:disabled) { border-color: var(--line-strong); color: var(--ink); }
+  .small { padding: 2px 9px; font-size: 12.5px; }
+  .reveal {
+    padding: 3px 11px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+    display: inline-flex; gap: 6px; align-items: center;
+  }
+  .reveal:hover { background: var(--surface); }
+  .p-body { display: grid; gap: 12px; margin-top: 8px; }
+  body[data-book="formula"] .p-body { grid-template-columns: minmax(220px, 28%) minmax(0, 1fr); }
+  @media (max-width: 700px) { body[data-book="formula"] .p-body { grid-template-columns: minmax(0, 1fr); } }
+  .fcard { display: grid; align-content: center; gap: 6px; padding: 14px 16px; border-radius: 10px; background: var(--sunk); min-width: 0; }
+  .fname { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+  .fgiven { margin: 0; color: var(--muted); font-size: 14px; }
+  .fgiven mjx-container, .fnote-b mjx-container { font-size: 108%; }
+  .target {
+    min-height: 150px; overflow: auto;
+    display: grid; place-items: center; place-items: safe center;
+    font-size: 27px; padding: 12px 10px;
+    background:
+      linear-gradient(transparent calc(100% - 1px), var(--line) 0) bottom / 100% 100% no-repeat,
+      var(--sunk);
+    border-radius: 10px; min-width: 0;
+  }
+  .target-ph {
+    min-height: 150px; display: grid; place-items: center; text-align: center; padding: 12px;
+    border: 1.5px dashed var(--line-strong); border-radius: 10px; color: var(--muted); font-size: 14px;
+  }
+  .target-ph b { color: var(--ink); }
+  .target mjx-container, .preview mjx-container { margin: 0 !important; max-width: none; }
+  .raw-tex { font-size: 15px; white-space: pre-wrap; word-break: break-all; border: 0; background: none; }
+  .hint { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 13.5px; }
+
+  /* input */
+  .label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-weight: 600; font-size: 13.5px; margin-bottom: 6px; }
+  .label span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  body[data-mode="raw"] .label .snip-only { display: none; }
+  .editor { position: relative; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+  .editor:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .editor textarea, .backdrop {
+    margin: 0; border: 0; padding: 10px 14px;
+    font: 16px/1.6 var(--mono); letter-spacing: 0; tab-size: 4;
+    white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
+  }
+  .backdrop { position: absolute; inset: 0; color: transparent; pointer-events: none; overflow: hidden; }
+  .backdrop .ph { color: transparent; background: var(--ph); border-radius: 3px; box-shadow: 0 0 0 1px var(--ph-line); }
+  .backdrop .slot { display: inline-block; width: 0; height: 1.15em; vertical-align: text-top; border-left: 1.5px dotted var(--ph-line); margin: 0 -0.75px; }
+  .editor textarea {
+    position: relative; display: block; width: 100%; min-height: 52px; resize: none; overflow: hidden;
+    background: transparent; color: var(--ink); caret-color: var(--accent); outline: none;
+  }
+  .editor textarea[readonly] { color: var(--muted); }
+  .status { display: flex; flex-wrap: wrap; gap: 2px 14px; min-height: 22px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .status .warn { color: var(--bad); font-weight: 500; }
+  .pv-cap { margin: 4px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .preview {
+    min-height: 84px; display: grid; place-items: center; place-items: safe center; overflow: auto;
+    font-size: 20px; padding: 8px; border: 1px dashed var(--line); border-radius: 10px;
+  }
+  .preview.ok { border: 1.5px solid var(--good); }
+  .preview.ng { border: 1.5px solid var(--bad); }
+  .preview .empty { font-size: 13px; color: var(--muted); }
+  .has-error { color: var(--bad); }
+  .keyline { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 12px; color: var(--muted); }
+  .keyline li { white-space: nowrap; }
+
+  /* result */
+  .result { display: grid; gap: 8px; align-content: start; }
+  .res-empty {
+    min-height: 180px; display: grid; place-items: center; text-align: center;
+    background: transparent; border-style: dashed; color: var(--muted); font-size: 13.5px;
+  }
+  .verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .verdict .primary { margin-left: auto; }
+  .pill { font-weight: 700; font-size: 13.5px; padding: 2px 11px; border-radius: 999px; }
+  .pill.good { background: var(--good-soft); color: var(--good); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .pill.mid { background: var(--accent-soft); color: var(--accent); }
+  #verdict-meta { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+  h3 span { font-weight: 400; color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .then { width: 5px; height: 1px; background: var(--line-strong); }
+  .chip {
+    display: inline-flex; flex-direction: column; align-items: flex-start;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.25;
+    padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface);
+    white-space: pre;
+  }
+  .chip.snip { border-color: var(--accent); background: var(--accent-soft); }
+  .chip .trig { white-space: pre; }
+  .chip.snip .trig { font-weight: 600; }
+  .chip .exp { font-size: 10px; color: var(--muted); white-space: pre-wrap; word-break: break-all; max-width: 22ch; }
+  .chip .sp { color: var(--muted); }
+  kbd.key { font-size: 11.5px; padding: 1px 6px; }
+  .tip { margin: 6px 0 0; font-size: 13.5px; color: var(--ink); }
+  .code-row { display: flex; align-items: flex-start; gap: 8px; }
+  .code-row code { flex: 1; min-width: 0; display: block; padding: 6px 8px; white-space: pre-wrap; word-break: break-all; font-size: 12.5px; max-height: 5.4em; overflow: auto; }
+  .note { margin: 0; padding: 7px 10px; border-radius: 8px; background: var(--bad-soft); font-size: 13px; }
+  .primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 9px; padding: 6px 14px; font-weight: 600; display: inline-flex; gap: 8px; align-items: center; }
+  .primary kbd { background: transparent; color: inherit; border-color: currentColor; opacity: .8; }
+
+  /* side rail */
+  .side h2 { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; }
+  .side h3 { margin: 10px 0 6px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .fnote { border-left: 3px solid var(--accent); }
+  .fnote-h { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .fnote-h span { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .fnote-b { margin: 0; font-size: 14px; line-height: 1.65; overflow-x: auto; }
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .nums div { background: var(--sunk); border-radius: 8px; padding: 5px 8px; }
+  .nums dt { font-size: 11.5px; color: var(--muted); }
+  .nums dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bars { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
+  .bars li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; font-size: 12.5px; }
+  .bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { height: 6px; background: var(--sunk); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--accent); }
+  .bar-num { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .src-note { margin: 0; font-size: 11.5px; color: var(--muted); padding: 0 4px; }
+
+  .res-empty > div { display: grid; justify-items: center; gap: 6px; }
+  .res-wait { margin: 0 0 10px; }
+  .res-empty .keyline { margin: 0; justify-content: center; max-width: 52ch; gap: 5px 14px; }
+  .res-empty h2 { margin: 0; font-size: 13px; color: var(--ink); }
+
+  /* big screens: the page is exactly one screen tall. The problem row takes a fixed share and the
+     formula scales to its box; the input box stops growing and scrolls inside instead. */
+  @media (min-width: 1021px) and (min-height: 600px) {
+    .page { height: 100vh; height: 100dvh; grid-template-rows: auto auto minmax(0, 1fr); }
+    .layout { min-height: 0; height: 100%; align-items: stretch; grid-template-rows: minmax(150px, 40%) minmax(0, 1fr); }
+    .prob, .inp, .res-col, .side { min-height: 0; }
+    .prob { display: flex; flex-direction: column; overflow: hidden; }
+    .prob .p-body { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+    .prob .target, .prob .target-ph { height: 100%; min-height: 0; }
+    .prob .fcard { overflow: auto; }
+    .inp { display: flex; flex-direction: column; overflow: hidden; }
+    .inp .editor { flex: none; }
+    .editor textarea { max-height: 9.8em; overflow-y: auto; scrollbar-width: none; }
+    .editor textarea::-webkit-scrollbar { display: none; }
+    .inp .preview { flex: 1 1 auto; min-height: 56px; }
+    .res-col > .panel { min-height: 0; overflow: auto; }
+    .res-empty { min-height: 0; }
+    .side { overflow: auto; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .result:not([hidden]) { animation: rise .18s ease-out; }
+    @keyframes rise { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>수식 스니펫 연습장</h1>
+      <p class="sub">Obsidian Latex Suite 1.14.6 기본 스니펫 규칙 · 미분·적분의 d는 이 PC 설정대로 <code>\dd</code></p>
+    </div>
+    <div class="seg books" id="books" role="radiogroup" aria-label="연습 종류">
+      <button type="button" role="radio" id="book-drill" aria-checked="true" title="보이는 수식을 스니펫으로 입력">수식 따라 치기</button>
+      <button type="button" role="radio" id="book-formula" aria-checked="false" title="공식 이름만 보고 떠올려서 입력">고교 공식 외우기</button>
+    </div>
+    <div class="seg mode" role="radiogroup" aria-label="입력 방식">
+      <button type="button" role="radio" id="mode-snip" aria-checked="true">스니펫</button>
+      <button type="button" role="radio" id="mode-raw" aria-checked="false">순수 LaTeX</button>
+    </div>
+  </header>
+
+  <nav class="cats" id="cats" aria-label="문제 범위"></nav>
+
+  <div class="layout">
+    <section class="panel prob" aria-labelledby="p-label">
+      <div class="p-head">
+        <span id="p-label" class="eyebrow">문제 1</span>
+        <span class="lvl" id="p-lvl"></span>
+        <div class="p-actions">
+          <button type="button" id="btn-reveal" class="reveal" hidden title="Ctrl + /">공식 보기 <kbd>Ctrl</kbd><kbd>/</kbd></button>
+          <button type="button" id="btn-hint" class="ghost" title="스니펫 힌트">힌트</button>
+          <button type="button" id="btn-skip" class="ghost">건너뛰기</button>
+        </div>
+      </div>
+      <div class="p-body">
+        <div class="fcard" id="fcard" hidden>
+          <p class="fname" id="f-name"></p>
+          <p class="fgiven" id="f-given"></p>
+        </div>
+        <div class="target" id="target" data-fit="1" data-maxh="215" data-grow="1.3" aria-label="입력할 수식"></div>
+        <div class="target-ph" id="target-ph" hidden><div>공식을 떠올려 아래에 입력하세요.<br>떠오르지 않으면 <b>공식 보기</b> <kbd>Ctrl</kbd><kbd>/</kbd></div></div>
+      </div>
+      <p class="hint" id="hint" hidden></p>
+    </section>
+
+    <section class="panel inp">
+      <label for="input" class="label">입력 <span>$$ 블록 안이라고 생각하고 치세요<span class="snip-only"> · 스니펫은 치는 즉시 펼쳐져요</span></span></label>
+      <div class="editor">
+        <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+        <textarea id="input" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="status"></textarea>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <p class="pv-cap" id="pv-cap">미리보기</p>
+      <div class="preview" id="preview" data-fit="1" data-maxh="130" aria-label="입력 미리보기"></div>
+    </section>
+
+    <div class="res-col">
+      <section class="panel res-empty" id="res-empty">
+        <div>
+          <p class="res-wait">제출하면 여기에 채점 결과, 스니펫으로 치는 순서, LaTeX 원문이 나와요.</p>
+          <h2>입력창 키</h2>
+      <ul class="keyline" aria-label="입력창 키">
+        <li><kbd>Tab</kbd> 펼치기·다음 칸·괄호 밖</li>
+        <li><kbd>Shift</kbd><kbd>Tab</kbd> 이전 칸</li>
+        <li><kbd>Enter</kbd> 제출 (행렬 안: 다음 줄)</li>
+        <li><kbd>Ctrl</kbd><kbd>Enter</kbd> 어디서나 제출</li>
+        <li><kbd>Shift</kbd><kbd>Enter</kbd> 행렬 밖</li>
+        <li><kbd>Ctrl</kbd><kbd>Z</kbd> 스니펫 되돌리기</li>
+        <li><kbd>Ctrl</kbd><kbd>/</kbd> 공식 보기·힌트</li>
+        <li>선택 후 <kbd>S</kbd><kbd>C</kbd><kbd>U</kbd><kbd>(</kbd> √·취소선·중괄호·괄호</li>
+      </ul>
+        </div>
+      </section>
+      <section class="panel result" id="result" hidden aria-live="polite">
+        <div class="verdict">
+          <span class="pill good" id="verdict">정답</span><span id="verdict-meta"></span>
+          <button type="button" id="btn-self" class="ghost small" hidden title="같은 공식을 다른 꼴로 썼다면 정답으로 바꿔요">내 식도 맞아요</button>
+          <button type="button" id="btn-next" class="primary">다음 문제 <kbd>Enter</kbd></button>
+        </div>
+        <p class="note" id="err-note" hidden>LaTeX 문법 오류가 있어요. 괄호 짝이나 명령어 철자를 확인해 보세요.</p>
+        <div>
+          <h3>스니펫으로 치는 순서 <span id="model-count"></span></h3>
+          <div class="chips" id="chips"></div>
+          <p class="tip" id="tip"></p>
+        </div>
+        <div>
+          <h3>LaTeX 원문</h3>
+          <div class="code-row"><code id="src"></code><button type="button" id="btn-copy" class="ghost small">복사</button></div>
+        </div>
+        <p class="note" id="dd-note" hidden></p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel fnote" id="fnote" hidden aria-label="공식 설명">
+        <p class="fnote-h">설명 <span id="f-course"></span></p>
+        <p class="fnote-b" id="f-note"></p>
+      </section>
+      <section class="panel">
+        <h2>이번 세션</h2>
+        <dl class="nums">
+          <div><dt>정답</dt><dd id="st-correct">0 / 0</dd></div>
+          <div><dt>연속</dt><dd id="st-streak">0</dd></div>
+          <div><dt>평균</dt><dd id="st-time">–</dd></div>
+        </dl>
+        <h3 id="bars-h">범위별 누적 정답률</h3>
+        <ul class="bars" id="cat-bars"></ul>
+        <button type="button" id="btn-reset" class="ghost small">누적 기록 지우기</button>
+      </section>
+      <p class="src-note">따라 치기 65문제와 고교 공식 196개 모두 모범 입력대로 치면 정답이 나오는지 검사를 거쳤어요. 실제 Obsidian과 아주 드물게 다를 수 있어요.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+  window.MathJax = {
+    tex: { packages: { '[+]': ['physics', 'cancel'] } },
+    svg: { fontCache: 'local' },
+    options: { enableMenu: false },
+    startup: {
+      typeset: false,
+      ready() {
+        MathJax.startup.defaultReady();
+        MathJax.startup.promise.then(() => { if (window.__drillMathJaxReady) window.__drillMathJaxReady(); });
+      },
+    },
+  };
+</script>
+<script src="vendor/mathjax/tex-svg-full.js" async></script>
+<script>
+/*__MACROS__*/
+/*__ENGINE__*/
+/*__PROBLEMS__*/
+/*__FORMULAS__*/
+/*__APP__*/
+</script>
+<script>
+  // Offline cache (sw.js). Only over http(s): a service worker can't run from a file:// page.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+</script>
+</body>
+</html>

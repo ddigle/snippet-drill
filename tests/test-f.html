@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>formula engine tests</title></head>
+<body>
+<pre id="out">not run</pre>
+<script>window.__errs=[];window.onerror=function(m,s,l,c){window.__errs.push(m+" @"+String(s).split("/").pop()+":"+l+":"+c);};</script>
+<script src="../src/macros.js"></script>
+<script src="../src/engine.js"></script>
+<script src="../src/problems.js"></script>
+<script src="../src/formulas1.js"></script>
+<script src="../src/formulas2.js"></script>
+<script src="../src/formulas3.js"></script>
+<script src="../src/formulas4.js"></script>
+<script src="../src/formulas5.js"></script>
+<script src="../src/formulas6.js"></script>
+<script src="../src/formulas7.js"></script>
+<script>
+(function () {
+  const lines = [];
+  const norm = (s) => s.replace(/\s+/g, '');
+  let pass = 0, fail = 0;
+  const ids = new Set();
+  const cats = new Set(FORMULA_CATS.map((c) => c.id));
+  for (const p of FORMULAS) {
+    if (ids.has(p.id)) { fail++; lines.push('DUP ' + p.id); }
+    ids.add(p.id);
+    if (!cats.has(p.cat)) { fail++; lines.push('BADCAT ' + p.id); }
+    for (const f of ['name', 'given', 'tex', 'keys', 'note', 'tip']) if (!p[f]) { fail++; lines.push('MISSING ' + f + ' ' + p.id); }
+    let got;
+    try { got = LS.simulate(p.keys).text; } catch (e) { got = 'EXCEPTION ' + e.message; }
+    if (norm(got) === norm(p.tex)) pass++;
+    else { fail++; lines.push('FAIL ' + p.id + '\n   want: ' + JSON.stringify(p.tex) + '\n   got:  ' + JSON.stringify(got)); }
+  }
+  const per = FORMULA_CATS.map((c) => c.id + '=' + FORMULAS.filter((p) => p.cat === c.id).length).join(' ');
+  document.getElementById('out').textContent = (window.__errs.length ? 'ERRORS ' + window.__errs.join(' | ') + '\n' : '') + 'FRESULT pass=' + pass + ' fail=' + fail + ' total=' + FORMULAS.length + '\n' + per + '\n' + lines.join('\n');
+})();
+</script>
+</body></html>

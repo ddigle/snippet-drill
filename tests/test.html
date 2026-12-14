@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>engine tests</title></head>
+<body>
+<pre id="out">not run</pre>
+<script src="../src/macros.js"></script>
+<script src="../src/engine.js"></script>
+<script src="../src/problems.js"></script>
+<script>
+(function () {
+  const lines = [];
+  const norm = (s) => s.replace(/\s+/g, '');
+  let pass = 0, fail = 0;
+  function check(name, got, want) {
+    if (norm(got) === norm(want)) { pass++; lines.push('PASS ' + name); }
+    else { fail++; lines.push('FAIL ' + name + '\n   want: ' + JSON.stringify(want) + '\n   got:  ' + JSON.stringify(got)); }
+  }
+  try {
+    for (const p of PROBLEMS) {
+      let got;
+      try { got = LS.simulate(p.keys).text; } catch (e) { got = 'EXCEPTION ' + e.message + '\n' + e.stack; }
+      check(p.id, got, p.tex);
+    }
+    // behaviour checks
+    const R = String.raw;
+    const sim = (k) => LS.simulate(k).text;
+    check('raw frac', sim([R`\frac{a}{b}`]), R`\frac{a}{b}`);
+    check('raw sqrt', sim([R`\sqrt{x}`]), R`\sqrt{x}`);
+    check('raw sum', sim([R`\sum`, '_', 'i=1', '⇥', '^', '{n']), R`\sum_{i=1}^{n}`);
+    check('raw underscore brace doubles', sim([R`x_{1}`]), R`x_{{1}}`);
+    check('raw left right', sim([R`\left( x \right)`]), R`\left( x \right)`);
+    check('greek words', sim(['beta theta zeta']), R`\beta \theta \zeta`);
+    check('exists', sim(['exists']), R`\exists`);
+    check('infty word', sim(['infty']), R`\infty`);
+    check('macro space', sim(['ooo', 'x']), R`\infty x`);
+    check('sinh', sim(['sinh']), R`\sinh`);
+    check('beg cases', sim(['beg', 'cases', '⇥', 'a']), R`\begin{cases} a \end{cases}`);
+    check('iden3', sim(['iden3']), R`\begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}`);
+    check('autofrac in exponent', sim(['e^{x/']), 'e^{x/}');
+    check('pafx tab', sim(['pafx', '⇥']), R`\frac{ \partial f }{ \partial x }`);
+    check('bracket backspace', sim(['(', '⌫']), '');
+    // undo after a snippet restores the literal trigger
+    const e = LS.simulate(['//']);
+    e.undo();
+    check('undo snippet', e.text, '//');
+    e.undo();
+    check('undo second slash', e.text, '/');
+    e.undo();
+    check('undo typing', e.text, '');
+    lines.push('');
+    lines.push('keyCount sample: ' + LS.keyCount(['//', 'a', '⇥', 'b', '⇥']));
+    lines.push('snippets: ' + LS._snippets.length);
+  } catch (err) {
+    lines.push('CRASH ' + err.message + '\n' + err.stack);
+    fail++;
+  }
+  document.getElementById('out').textContent = 'RESULT pass=' + pass + ' fail=' + fail + '\n' + lines.join('\n');
+})();
+</script>
+</body></html>

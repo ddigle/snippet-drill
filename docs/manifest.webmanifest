@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "수식 스니펫 연습장",
+  "short_name": "스니펫 연습장",
+  "description": "Obsidian Latex Suite 스니펫으로 수식 입력을 연습하고 고교 공식을 외우는 연습장",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F5F4",
+  "theme_color": "#0D6787",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

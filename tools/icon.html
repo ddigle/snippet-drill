@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 100vw; height: 100vh; background: transparent; overflow: hidden; }
+  .tile {
+    position: absolute; inset: 4vmin; border-radius: 22vmin;
+    background: linear-gradient(155deg, #13779A 0%, #0D6787 45%, #094E66 100%);
+    box-shadow: inset 0 -1.2vmin 0 rgba(0, 0, 0, 0.12);
+  }
+  body.mask .tile { inset: 0; border-radius: 0; box-shadow: none; }
+  .art { position: absolute; inset: 0; }
+  body.mask .art { inset: 12vmin; }
+  .int {
+    position: absolute; left: 22%; top: 20%;
+    font: 400 58vmin/1 "Cambria Math", "Cambria", "Times New Roman", serif;
+    color: #FFFFFF;
+  }
+  body.mask .int { font-size: 47vmin; top: 12%; }
+  .key {
+    position: absolute; right: 15%; bottom: 17%; width: 33%; height: 25%;
+    border-radius: 6vmin; background: #DFEEF3;
+    box-shadow: 0 1.6vmin 0 #8FBCCB;
+    display: flex; align-items: center; justify-content: center;
+    font: 600 15vmin/1 "Segoe UI Symbol", "Segoe UI", sans-serif; color: #0D6787;
+  }
+  body.mask .key { border-radius: 4.5vmin; font-size: 11.5vmin; box-shadow: 0 1.2vmin 0 #8FBCCB; }
+</style>
+</head>
+<body>
+<div class="tile"></div>
+<div class="art">
+  <div class="int">&#x222B;</div>
+  <div class="key">&#x21E5;</div>
+</div>
+<script>if (/mask/.test(location.search)) document.body.classList.add('mask');</script>
+</body></html>
