@@ -55,7 +55,8 @@ function pageResponse(request) {
 
 // Web fonts: cache first; offline before the first visit the page falls back to system fonts.
 function fontResponse(request) {
-  return caches.open(FONTS).then((cache) => cache.match(request).then((hit) => {
+  // ignoreVary: Google Fonts varies on request headers that differ between a stylesheet load and fetch().
+  return caches.open(FONTS).then((cache) => cache.match(request, {ignoreVary: true}).then((hit) => {
     if (hit) return hit;
     return fetch(request).then((res) => {
       if (res.ok) cache.put(request, res.clone());

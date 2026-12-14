@@ -423,7 +423,17 @@
 <script>
   // Offline cache (sw.js). Only over http(s): a service worker can't run from a file:// page.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(() => {
+        if (navigator.serviceWorker.controller) return;
+        // First visit: the web fonts loaded before the worker took over. Fetch them once more through it so they're cached.
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          performance.getEntriesByType('resource').map((e) => e.name)
+            .filter((u) => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u))
+            .forEach((u) => { fetch(u).catch(() => {}); });
+        }, { once: true });
+      }).catch(() => {});
+    });
   }
 </script>
 </body>

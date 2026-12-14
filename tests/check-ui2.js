@@ -23,7 +23,7 @@
     await wait(30);
     const n = book === 'drill' ? PROBLEMS.length : FORMULAS.length;
     const seen = new Set();
-    let maxH = 0, worst = '', wrong = 0;
+    let maxOver = -Infinity, worst = '', wrong = 0;
     const overflow = [];
     for (let i = 0; i < n; i++) {
       const p = window.__drill.current();
@@ -32,16 +32,17 @@
       press('Enter', {ctrlKey: true});
       await wait(120);
       if (!/정답/.test($('verdict').textContent)) { wrong++; if (wrong < 6) overflow.push('WRONG ' + p.id + ' typed=' + JSON.stringify($('input').value)); }
-      const h = document.documentElement.scrollHeight;
-      if (h > maxH) { maxH = h; worst = p.id; }
+      // compare with the window height at the same moment: headless Edge can change it mid-run
+      const over = document.documentElement.scrollHeight - window.innerHeight;
+      if (over > maxOver) { maxOver = over; worst = p.id + ' at ' + window.innerWidth + 'x' + window.innerHeight; }
       const ft = fits($('target')), fp = fits($('preview'));
       if (ft !== true) overflow.push('target ' + p.id + ' ' + ft);
       if (fp !== true) overflow.push('preview ' + p.id + ' ' + fp);
       $('btn-next').click();
       await wait(5);
     }
-    return label + ': covered ' + seen.size + '/' + n + ', wrong ' + wrong + ', max page height ' + maxH + ' (' + worst + ') vs window ' + window.innerHeight +
-      (maxH <= window.innerHeight + 1 ? ' -> NO SCROLL' : ' -> SCROLLS') + '\n  overflow: ' + (overflow.length ? overflow.join('\n  ') : 'none');
+    return label + ': covered ' + seen.size + '/' + n + ', wrong ' + wrong + ', page taller than window by at most ' + maxOver + 'px (' + worst + ')' +
+      (maxOver <= 1 ? ' -> NO SCROLL' : ' -> SCROLLS') + '\n  overflow: ' + (overflow.length ? overflow.join('\n  ') : 'none');
   }
   let tries = 0;
   async function run() {

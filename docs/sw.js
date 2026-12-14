@@ -1,7 +1,7 @@
-// Offline cache for the practice page. build.py replaces f1db66598a6b with a hash of the site files,
+// Offline cache for the practice page. build.py replaces 25c1bd7d1a0b with a hash of the site files,
 // so every rebuild installs a fresh copy and drops the old one.
 const PREFIX = 'snippet-drill-';
-const CACHE = PREFIX + 'f1db66598a6b';
+const CACHE = PREFIX + '25c1bd7d1a0b';
 const FONTS = PREFIX + 'fonts';
 const CORE = [
   './',
@@ -55,7 +55,8 @@ function pageResponse(request) {
 
 // Web fonts: cache first; offline before the first visit the page falls back to system fonts.
 function fontResponse(request) {
-  return caches.open(FONTS).then((cache) => cache.match(request).then((hit) => {
+  // ignoreVary: Google Fonts varies on request headers that differ between a stylesheet load and fetch().
+  return caches.open(FONTS).then((cache) => cache.match(request, {ignoreVary: true}).then((hit) => {
     if (hit) return hit;
     return fetch(request).then((res) => {
       if (res.ok) cache.put(request, res.clone());
